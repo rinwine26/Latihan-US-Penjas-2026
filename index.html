@@ -1,0 +1,1825 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Latihan Soal Penjasorkes - Kurikulum Merdeka</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #0a0f0d;
+            --bg2: #111a16;
+            --card: #162019;
+            --card-hover: #1d2b23;
+            --border: #2a3d32;
+            --fg: #e8f0ec;
+            --fg-muted: #8a9f92;
+            --accent: #00e676;
+            --accent-dim: #00c864;
+            --accent-glow: rgba(0, 230, 118, 0.15);
+            --wrong: #ff5252;
+            --wrong-glow: rgba(255, 82, 82, 0.15);
+            --correct: #00e676;
+            --correct-glow: rgba(0, 230, 118, 0.15);
+            --orange: #ff9100;
+            --orange-glow: rgba(255, 145, 0, 0.12);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Latar belakang animasi */
+        .bg-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .bg-layer .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.3;
+            animation: blobFloat 20s ease-in-out infinite alternate;
+        }
+        .blob-1 { width: 500px; height: 500px; background: #00e676; top: -10%; left: -10%; animation-delay: 0s; }
+        .blob-2 { width: 400px; height: 400px; background: #ff9100; bottom: -10%; right: -10%; animation-delay: -7s; }
+        .blob-3 { width: 300px; height: 300px; background: #00bfa5; top: 50%; left: 50%; animation-delay: -14s; }
+
+        @keyframes blobFloat {
+            0% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(60px, -40px) scale(1.1); }
+            66% { transform: translate(-30px, 50px) scale(0.95); }
+            100% { transform: translate(20px, -20px) scale(1.05); }
+        }
+
+        /* Grid pattern overlay */
+        .grid-pattern {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background-image:
+                linear-gradient(rgba(0,230,118,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,230,118,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 24px 20px 60px;
+        }
+
+        /* ========== LAYAR MULAI ========== */
+        .screen { display: none; }
+        .screen.active { display: block; animation: fadeSlideIn 0.5s ease; }
+
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .start-screen {
+            text-align: center;
+            padding-top: 10vh;
+        }
+        .start-screen .icon-wrap {
+            width: 100px;
+            height: 100px;
+            border-radius: 28px;
+            background: linear-gradient(135deg, var(--accent), #00bfa5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 28px;
+            font-size: 44px;
+            color: var(--bg);
+            box-shadow: 0 8px 40px rgba(0,230,118,0.3);
+            animation: iconPulse 3s ease-in-out infinite;
+        }
+        @keyframes iconPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 8px 40px rgba(0,230,118,0.3); }
+            50% { transform: scale(1.06); box-shadow: 0 12px 50px rgba(0,230,118,0.45); }
+        }
+        .start-screen h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+        .start-screen h1 span { color: var(--accent); }
+        .start-screen .subtitle {
+            color: var(--fg-muted);
+            font-size: 1rem;
+            margin-bottom: 36px;
+            line-height: 1.6;
+        }
+        .info-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 40px;
+        }
+        .info-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px 14px;
+            text-align: center;
+            transition: transform 0.3s, border-color 0.3s;
+        }
+        .info-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--accent);
+        }
+        .info-card .ic-icon {
+            font-size: 22px;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+        .info-card .ic-val {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--fg);
+        }
+        .info-card .ic-label {
+            font-size: 0.78rem;
+            color: var(--fg-muted);
+            margin-top: 4px;
+        }
+
+        .btn-start {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 48px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--accent), #00bfa5);
+            color: var(--bg);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 30px rgba(0,230,118,0.35);
+        }
+        .btn-start:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 8px 40px rgba(0,230,118,0.5);
+        }
+        .btn-start:active { transform: scale(0.98); }
+
+        /* ========== HEADER QUIZ ========== */
+        .quiz-header {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: rgba(10,15,13,0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 0;
+            margin: 0 -20px 28px;
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+        .header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .timer-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.05rem;
+            font-weight: 600;
+            min-width: 110px;
+        }
+        .timer-box i { color: var(--orange); font-size: 0.9rem; }
+        .timer-box.warning { border-color: var(--wrong); color: var(--wrong); }
+        .timer-box.warning i { color: var(--wrong); animation: blink 1s infinite; }
+        @keyframes blink { 50% { opacity: 0.3; } }
+
+        .progress-wrap {
+            flex: 1;
+            max-width: 360px;
+        }
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            color: var(--fg-muted);
+            margin-bottom: 6px;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--card);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), #00bfa5);
+            border-radius: 8px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .score-badge {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 14px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .score-badge .sc-correct { color: var(--accent); }
+        .score-badge .sc-wrong { color: var(--wrong); }
+
+        /* ========== SOAL ========== */
+        .question-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 32px 28px;
+            margin-bottom: 20px;
+            transition: border-color 0.3s;
+        }
+        .q-number {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            color: var(--accent);
+            background: var(--accent-glow);
+            padding: 4px 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+        .q-text {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            font-weight: 500;
+            margin-bottom: 24px;
+            color: var(--fg);
+        }
+
+        /* Opsi jawaban */
+        .options-list { display: flex; flex-direction: column; gap: 12px; }
+        .option-btn {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 16px 20px;
+            background: var(--bg2);
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            text-align: left;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.98rem;
+            line-height: 1.6;
+            color: var(--fg);
+            width: 100%;
+        }
+        .option-btn:hover:not(.disabled) {
+            border-color: var(--accent);
+            background: var(--accent-glow);
+            transform: translateX(4px);
+        }
+        .option-btn .opt-letter {
+            flex-shrink: 0;
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: var(--fg-muted);
+            transition: all 0.25s;
+        }
+        .option-btn:hover:not(.disabled) .opt-letter {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        .option-btn .opt-text { padding-top: 4px; }
+
+        /* State terpilih benar */
+        .option-btn.correct {
+            border-color: var(--correct);
+            background: var(--correct-glow);
+        }
+        .option-btn.correct .opt-letter {
+            background: var(--correct);
+            color: var(--bg);
+            border-color: var(--correct);
+        }
+        /* State terpilih salah */
+        .option-btn.wrong {
+            border-color: var(--wrong);
+            background: var(--wrong-glow);
+        }
+        .option-btn.wrong .opt-letter {
+            background: var(--wrong);
+            color: #fff;
+            border-color: var(--wrong);
+        }
+        .option-btn.disabled { cursor: default; opacity: 0.6; }
+        .option-btn.correct.disabled, .option-btn.wrong.disabled { opacity: 1; }
+
+        /* Pembahasan */
+        .explanation-box {
+            margin-top: 20px;
+            padding: 20px 22px;
+            border-radius: 14px;
+            border-left: 4px solid var(--accent);
+            background: rgba(0,230,118,0.05);
+            animation: fadeSlideIn 0.4s ease;
+        }
+        .explanation-box.is-wrong { border-left-color: var(--wrong); background: rgba(255,82,82,0.05); }
+        .explanation-box .exp-title {
+            font-weight: 700;
+            font-size: 0.88rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .explanation-box .exp-title.correct-title { color: var(--accent); }
+        .explanation-box .exp-title.wrong-title { color: var(--wrong); }
+        .explanation-box .exp-body {
+            font-size: 0.92rem;
+            line-height: 1.7;
+            color: var(--fg-muted);
+        }
+        .explanation-box .exp-answer {
+            margin-top: 8px;
+            font-size: 0.88rem;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        /* Tombol lanjut */
+        .btn-next {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 16px;
+            border: 2px solid var(--accent);
+            border-radius: 14px;
+            background: transparent;
+            color: var(--accent);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s;
+            margin-top: 8px;
+        }
+        .btn-next:hover {
+            background: var(--accent);
+            color: var(--bg);
+            box-shadow: 0 4px 30px rgba(0,230,118,0.3);
+        }
+
+        /* ========== HASIL ========== */
+        .result-screen { padding-top: 6vh; text-align: center; }
+        .result-circle {
+            width: 180px;
+            height: 180px;
+            margin: 0 auto 32px;
+            position: relative;
+        }
+        .result-circle svg { transform: rotate(-90deg); }
+        .result-circle .rc-bg { stroke: var(--border); }
+        .result-circle .rc-fill {
+            stroke: var(--accent);
+            transition: stroke-dashoffset 2s ease;
+        }
+        .result-circle .rc-text {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .rc-score {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 2.6rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        .rc-label { font-size: 0.82rem; color: var(--fg-muted); }
+
+        .result-screen h2 { font-size: 1.6rem; font-weight: 700; margin-bottom: 8px; }
+        .result-screen .r-subtitle { color: var(--fg-muted); margin-bottom: 32px; font-size: 0.95rem; }
+
+        .result-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 32px;
+        }
+        .r-stat {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px 14px;
+            text-align: center;
+        }
+        .r-stat .rs-icon { font-size: 20px; margin-bottom: 8px; }
+        .r-stat .rs-val {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        .r-stat .rs-label { font-size: 0.78rem; color: var(--fg-muted); margin-top: 4px; }
+
+        .result-msg {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 32px;
+            text-align: left;
+        }
+        .result-msg h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .result-msg p { font-size: 0.9rem; color: var(--fg-muted); line-height: 1.7; }
+
+        .btn-restart {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 40px;
+            border: 2px solid var(--accent);
+            border-radius: 14px;
+            background: transparent;
+            color: var(--accent);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+        .btn-restart:hover {
+            background: var(--accent);
+            color: var(--bg);
+        }
+
+        /* Toast notifikasi */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 24px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            z-index: 100;
+            opacity: 0;
+            transition: all 0.4s ease;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* Confetti canvas */
+        #confettiCanvas {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            pointer-events: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .start-screen { padding-top: 5vh; }
+            .start-screen h1 { font-size: 1.6rem; }
+            .info-cards { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+            .info-card { padding: 14px 8px; }
+            .info-card .ic-val { font-size: 1.1rem; }
+            .question-card { padding: 24px 18px; }
+            .result-stats { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+            .header-row { gap: 8px; flex-wrap: wrap; }
+            .progress-wrap { max-width: 100%; order: 3; flex-basis: 100%; }
+            .timer-box { padding: 6px 12px; font-size: 0.95rem; }
+        }
+
+        /* Prefers reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Latar belakang dekoratif -->
+<div class="bg-layer">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+</div>
+<div class="grid-pattern"></div>
+
+<canvas id="confettiCanvas"></canvas>
+
+<div class="container">
+
+    <!-- ===== LAYAR MULAI ===== -->
+    <div id="startScreen" class="screen active start-screen">
+        <div class="icon-wrap">
+            <i class="fas fa-running"></i>
+        </div>
+        <h1>Latihan Soal <span>Penjasorkes</span></h1>
+        <p class="subtitle">Kurikulum Merdeka — Kelas 10 sampai 12<br>Ujian Sekolah 2025</p>
+        <div class="info-cards">
+            <div class="info-card">
+                <div class="ic-icon"><i class="fas fa-list-ol"></i></div>
+                <div class="ic-val">50</div>
+                <div class="ic-label">Soal Acak</div>
+            </div>
+            <div class="info-card">
+                <div class="ic-icon"><i class="fas fa-clock"></i></div>
+                <div class="ic-val">60</div>
+                <div class="ic-label">Menit Waktu</div>
+            </div>
+            <div class="info-card">
+                <div class="ic-icon"><i class="fas fa-book-open"></i></div>
+                <div class="ic-val">10</div>
+                <div class="ic-label">Topik Bahasan</div>
+            </div>
+        </div>
+        <button class="btn-start" onclick="startQuiz()" aria-label="Mulai latihan soal">
+            <i class="fas fa-play"></i> Mulai Latihan
+        </button>
+    </div>
+
+    <!-- ===== LAYAR QUIZ ===== -->
+    <div id="quizScreen" class="screen">
+        <header class="quiz-header">
+            <div class="header-row">
+                <div class="timer-box" id="timerBox">
+                    <i class="fas fa-clock"></i>
+                    <span id="timerDisplay">60:00</span>
+                </div>
+                <div class="progress-wrap">
+                    <div class="progress-text">
+                        <span id="progressLabel">Soal 1 dari 50</span>
+                        <span id="progressPercent">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                </div>
+                <div class="score-badge">
+                    <span class="sc-correct" id="correctCount">0</span>
+                    <span style="color:var(--fg-muted)">/</span>
+                    <span class="sc-wrong" id="wrongCount">0</span>
+                </div>
+            </div>
+        </header>
+        <main id="questionArea" role="main" aria-live="polite"></main>
+    </div>
+
+    <!-- ===== LAYAR HASIL ===== -->
+    <div id="resultScreen" class="screen result-screen"></div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// =============================================
+// BANK SOAL PENJASORKES KURIKULUM MERDEKA
+// =============================================
+const questionBank = [
+    {
+        q: "Pengertian VO2 Max yang paling tepat adalah...",
+        options: [
+            "Volume oksigen maksimal yang dapat dikonsumsi tubuh saat beraktivitas intensif",
+            "Volume oksigen minimal yang dibutuhkan saat tidur",
+            "Kapasitas paru-paru untuk menyimpan udara pernapasan",
+            "Jumlah karbon dioksida yang dikeluarkan saat berolahraga ringan"
+        ],
+        answer: 0,
+        explanation: "VO2 Max (Volume Oksigen Maksimal) adalah jumlah oksigen maksimal yang dapat dikonsumsi tubuh saat melakukan aktivitas fisik intensif. Ini merupakan indikator utama kebugaran kardiovaskular seseorang."
+    },
+    {
+        q: "Multistage Fitness Test juga dikenal sebagai uji beep dengan prosedur lari antar jemput sepanjang...",
+        options: [
+            "10 meter",
+            "20 meter",
+            "15 meter",
+            "25 meter"
+        ],
+        answer: 1,
+        explanation: "Multistage Fitness Test (MFT) dilakukan dengan lari bolak-balik sepanjang 20 meter. Test ini dikenal juga sebagai bleep test atau shuttle run test."
+    },
+    {
+        q: "Manfaat utama dari Multistage Fitness Test adalah...",
+        options: [
+            "Melatih kekuatan otot lengan",
+            "Mengukur daya tahan kardiovaskular (VO2 Max)",
+            "Mengukur kelenturan tubuh",
+            "Melatih keseimbangan statis"
+        ],
+        answer: 1,
+        explanation: "MFT dirancang untuk mengukur daya tahan kardiovaskular dan memperkirakan VO2 Max seseorang. Semakin lama seseorang bertahan, semakin tinggi tingkat kebugarannya."
+    },
+    {
+        q: "Perlengkapan yang digunakan dalam pelaksanaan Multistage Fitness Test adalah...",
+        options: [
+            "Bola, raket, dan net",
+            "Meteran, pita rekaman audio beep, dan kerucut penanda",
+            "Lompat tali, matras, dan stopwatch",
+            "Bak lompat jauh, penggaris, dan pulpen"
+        ],
+        answer: 1,
+        explanation: "Pelaksanaan MFT membutuhkan lintasan 20 meter yang ditandai dengan kerucut, audio recording beep test, dan meteran untuk mengukur jarak yang tepat."
+    },
+    {
+        q: "Posisi awal yang benar saat melakukan latihan sit up adalah...",
+        options: [
+            "Berdiri tegak dengan tangan di pinggang",
+            "Berbaring telentang, lutut ditekuk, kaki dilantai, tangan di belakang kepala atau menyilang di dada",
+            "Berbaring tengkurap dengan tangan lurus ke depan",
+            "Duduk bersila dengan tangan di atas lutut"
+        ],
+        answer: 1,
+        explanation: "Posisi awal sit up yang benar adalah berbaring telentang dengan lutut ditekuk kira-kira 90 derajat, kedua telapak kaki menyentuh lantai, dan tangan berada di belakang kepala atau menyilang di dada."
+    },
+    {
+        q: "Langkah yang benar dalam melakukan push up adalah...",
+        options: [
+            "Perut menyentuh lantai, siku mengarah ke luar, punggung mendekung",
+            "Tangan selebar bahu, badan lurus dari kepala hingga kaki, siku ditekuk mendekati 45 derajat",
+            "Tangan rapat, pinggung naik tinggi, lutut menyentuh lantai",
+            "Kepala mendongak ke atas, perut kencang, siku lurus ke samping"
+        ],
+        answer: 1,
+        explanation: "Push up yang benar: tangan diletakkan selebar bahu, posisi badan lurus (bukan mendekung/mengangguk), siku membentuk sudut sekitar 45 derajat dari badan saat menurunkan."
+    },
+    {
+        q: "Cara melaksanakan squat jump yang benar adalah...",
+        options: [
+            "Berdiri lalu langsung melompat setinggi mungkin tanpa menekuk lutut",
+            "Posisi squat (jongkok) lalu dorongkan badan ke atas melompat, mendarat kembali dengan posisi squat",
+            "Duduk di lantai lalu melompat ke atas tanpa bantuan tangan",
+            "Berdiri lalu berlari cepat dan melompati rintangan setinggi 1 meter"
+        ],
+        answer: 1,
+        explanation: "Squat jump dimulai dari posisi squat (jongkok penuh), kemudian eksplosif melompat ke atas setinggi mungkin, dan mendarat kembali dengan posisi squat untuk menyerap benturan."
+    },
+    {
+        q: "Hal yang perlu diperhatikan saat melakukan pull up adalah...",
+        options: [
+            "Kaki menyentuh lantai saat mengangkat tubuh",
+            "Genggaman tangan selebar bahu, tubuh digantung lurus, ditarik hingga dagu melewati palang",
+            "Mengayunkan kaki untuk membantu mengangkat tubuh",
+            "Tangan merapat, siku lurus, dan kepala mendongak"
+        ],
+        answer: 1,
+        explanation: "Pull up yang benar: genggam palang selebar bahu, tubuh digantung dalam posisi lurus tanpa menyentuh lantai, tarik tubuh ke atas hingga dagu melewati palang, lalu turunkan perlahan."
+    },
+    {
+        q: "Kebugaran jasmani adalah...",
+        options: [
+            "Kemampuan tubuh untuk melakukan aktivitas tanpa lelah sama sekali",
+            "Kemampuan tubuh untuk menyesuaikan diri terhadap beban fisik tanpa mengalami kelelahan berlebihan",
+            "Keadaan tubuh yang tidak memiliki penyakit apa pun",
+            "Kemampuan otot untuk mengangkat beban yang sangat berat"
+        ],
+        answer: 1,
+        explanation: "Kebugaran jasmani adalah kemampuan seseorang untuk melakukan pekerjaan sehari-hari dengan efisien tanpa mengalami kelelahan yang berlebihan dan masih memiliki cadangan energi untuk kegiatan lain."
+    },
+    {
+        q: "Dalam permainan softball, jumlah base yang harus dilalui pemukul adalah...",
+        options: [
+            "2 base",
+            "3 base",
+            "4 base",
+            "5 base"
+        ],
+        answer: 1,
+        explanation: "Dalam softball terdapat 3 base (base pertama, base kedua, base ketiga) ditambah home plate. Pemukul harus menyentuh ketiga base secara berurutan lalu kembali ke home plate untuk mencetak poin (run)."
+    },
+    {
+        q: "Istilah teknik menangkap bola dalam permainan softball disebut...",
+        options: [
+            "Catching",
+            "Throwing",
+            "Pitching",
+            "Batting"
+        ],
+        answer: 0,
+        explanation: "Teknik menangkap bola dalam softball disebut catching. Pemain menggunakan glove (sarung tangan) untuk menangkap bola yang dipukul atau dilempar."
+    },
+    {
+        q: "Dalam permainan softball, tiap regu terdiri dari berapa pemain?",
+        options: [
+            "9 pemain",
+            "11 pemain",
+            "7 pemain",
+            "6 pemain"
+        ],
+        answer: 0,
+        explanation: "Dalam permainan softball, setiap regu terdiri dari 9 pemain yang masing-masing memiliki posisi dan tugas tertentu di lapangan."
+    },
+    {
+        q: "Tujuan memukul bola pada permainan softball adalah...",
+        options: [
+            "Menangkap bola agar tidak jatuh ke tanah",
+            "Melempar bola ke arah base secepat mungkin",
+            "Memukul bola sejauh mungkin agar dapat berlari mengelilingi base dan mencetak run",
+            "Mengoper bola ke pemain lain"
+        ],
+        answer: 2,
+        explanation: "Tujuan utama memukul bola dalam softball adalah memukul bola sejauh-jauhnya agar pemukul memiliki waktu yang cukup untuk berlari mengelilingi base-base dan mencetak poin (run)."
+    },
+    {
+        q: "Nama posisi pemain yang berdiri di belakang home plate dalam softball adalah...",
+        options: [
+            "Pitcher",
+            "Catcher",
+            "Shortstop",
+            "Batter"
+        ],
+        answer: 1,
+        explanation: "Catcher adalah pemain yang berdiri di belakang home plate. Tugasnya menangkap bola yang dilempar oleh pitcher dan menjaga home plate dari pemain lawan yang berusaha mencetak run."
+    },
+    {
+        q: "Faktor yang mempengaruhi keberhasilan teknik memukul bola dalam softball adalah...",
+        options: [
+            "Hanya kekuatan tangan saja",
+            "Konsentrasi, sikap awal, ayunan, waktu kontak, dan follow through",
+            "Hanya kecepatan lari saja",
+            "Hanya jenis bola yang digunakan"
+        ],
+        answer: 1,
+        explanation: "Keberhasilan memukul bola dalam softball dipengaruhi oleh beberapa faktor: konsentrasi, sikap/posisi awal yang benar, ayunan yang tepat, waktu kontak yang akurat, dan follow through (ayunan lanjutan)."
+    },
+    {
+        q: "Seorang paruh baya menderita kanker, jantung, dan penyakit gigi-mulut. Kebiasaan tidak sehat pada masa mudanya yang paling mungkin adalah...",
+        options: [
+            "Rajin berolahraga setiap hari",
+            "Merokok dan mengonsumsi makanan/minuman tidak sehat",
+            "Tidur cukup 8 jam setiap malam",
+            "Minum air putih yang banyak"
+        ],
+        answer: 1,
+        explanation: "Kebiasaan merokok terkait dengan kanker dan penyakit jantung, sementara konsumsi makanan/minuman tidak sehat (terutama yang manis dan asam) terkait dengan penyakit gigi dan mulut."
+    },
+    {
+        q: "Jenis tendangan passing yang tepat untuk mengoper bola pada teman yang jaraknya jauh dalam sepak bola adalah...",
+        options: [
+            "Tendangan menggunakan punggung kaki (instep kick)",
+            "Tendangan menggunakan kaki bagian dalam",
+            "Tendangan menggunakan ujung kaki (toe kick)",
+            "Tendangan menggunakan tumit"
+        ],
+        answer: 0,
+        explanation: "Untuk mengoper bola jarak jauh, digunakan tendangan punggung kaki (instep kick) karena menghasilkan daya tendang yang lebih kuat dan jangkauan bola lebih jauh dibandingkan tendangan lainnya."
+    },
+    {
+        q: "Seorang pemain sepak bola melakukan gerakan dribling sambil berlari. Kombinasi gerak dasar yang tepat adalah...",
+        options: [
+            "Jalan dan lompat",
+            "Lari dan menendang",
+            "Lari dan menggiring bola",
+            "Lompat dan melempar"
+        ],
+        answer: 2,
+        explanation: "Dribling dalam sepak bola merupakan kombinasi gerak dasar lari dan menggiring (mengontrol) bola dengan kaki sambil bergerak ke depan melewati lawan."
+    },
+    {
+        q: "Pukulan pertama yang digunakan dalam permainan bola voli adalah...",
+        options: [
+            "Smash",
+            "Passing bawah (underhand pass)",
+            "Passing atas (overhand pass)",
+            "Block"
+        ],
+        answer: 1,
+        explanation: "Pukulan pertama dalam bola voli adalah passing bawah (underhand pass/service receive) untuk menerima bola servis lawan dan mengarahkannya ke setter."
+    },
+    {
+        q: "Dalam bola voli, gerakan berlari kemudian melompat dan memukul bola untuk menyerang disebut...",
+        options: [
+            "Passing",
+            "Blocking",
+            "Smash (spike)",
+            "Setting"
+        ],
+        answer: 2,
+        explanation: "Smash atau spike adalah kombinasi gerak dasar berlari, melompat, dan memukul bola ke bidang lawan dengan keras untuk menyerang. Ini merupakan teknik utama dalam penyerangan bola voli."
+    },
+    {
+        q: "Gerakan berputar menggunakan tumpuan satu kaki dalam permainan bola basket disebut...",
+        options: [
+            "Dribble",
+            "Pivot",
+            "Lay-up",
+            "Screen"
+        ],
+        answer: 1,
+        explanation: "Pivot adalah gerakan memutar badan dengan salah satu kaki sebagai tumpuan (pivot foot) yang tidak boleh bergerak dari tempatnya. Gerakan ini digunakan untuk mengubah arah sambil menjaga bola."
+    },
+    {
+        q: "Dari data alat berikut: (1) Bola softball, (2) Pemukul kayu, (3) Raket, (4) Tiang hinggap, (5) Masker pelindung muka, (6) Glove. Perlengkapan softball adalah...",
+        options: [
+            "1, 2, 3, 6",
+            "1, 2, 5, 6",
+            "2, 3, 4, 5",
+            "1, 3, 4, 6"
+        ],
+        answer: 1,
+        explanation: "Perlengkapan softball yang benar adalah: bola softball (1), pemukul kayu/bat (2), masker pelindung muka untuk catcher (5), dan glove/sarung tangan (6). Raket untuk bulu tangkis, tiang hinggap bukan alat softball."
+    },
+    {
+        q: "Kombinasi gerakan pemain softball yang berdiri sambil menangkap bola dari pukulan lawan adalah...",
+        options: [
+            "Berlari dan melompat",
+            "Berdiri dan menangkap (catching)",
+            "Berguling dan menendang",
+            "Merayap dan melempar"
+        ],
+        answer: 1,
+        explanation: "Pemain yang berdiri di posisinya dan menangkap bola yang datang dari pukulan lawan melakukan kombinasi gerak dasar berdiri dan menangkap (catching)."
+    },
+    {
+        q: "Istilah pemain yang bertugas melambungkan bola untuk dipukul dalam softball adalah...",
+        options: [
+            "Catcher",
+            "Pitcher",
+            "Shortstop",
+            "Umpire"
+        ],
+        answer: 1,
+        explanation: "Pitcher adalah pemain yang bertugas melempar (melambungkan) bola kepada batter (pemukul) dari dalam pitcher's plate sesuai aturan yang berlaku."
+    },
+    {
+        q: "Gerak langkah kaki yang benar pada teknik dasar lari cepat agar memperoleh kecepatan maksimal adalah...",
+        options: [
+            "Langkah pendek dan cepat dengan kaki menyilang",
+            "Langkah panjang dan ayunan kaki ke belakang dengan sudut yang optimal",
+            "Langkah sangat pendek dengan lutut tidak diangkat",
+            "Langkah mengayun ke samping agar lebih lincah"
+        ],
+        answer: 1,
+        explanation: "Pada lari cepat, langkah kaki yang optimal adalah langkah panjang dengan ayunan paha ke depan (knee lift) yang cukup tinggi, dorongan kaki ke belakang yang kuat, dan contact kaki di permukaan secara efisien."
+    },
+    {
+        q: "Arah gerakan ayunan lengan pada saat melakukan teknik dasar lari cepat adalah...",
+        options: [
+            "Mengayun ke samping secara horizontal",
+            "Mengayun lurus ke depan dan ke belakang secara bergantian",
+            "Mengayun ke atas melampaui kepala",
+            "Tangan diam di samping badan"
+        ],
+        answer: 1,
+        explanation: "Ayunan lengan pada lari cepat dilakukan secara bergantian ke depan dan ke belakang dengan sudut siku sekitar 90 derajat. Tangan dari bawah dagu hingga sekitar saku celana. Ayunan ini membantu keseimbangan dan kecepatan."
+    },
+    {
+        q: "Sistem skor dalam olahraga bola voli adalah...",
+        options: [
+            "Rally point system hingga 25 poin per set",
+            "Side out system hingga 15 poin",
+            "Best of 3 set hingga 21 poin",
+            "Sistem time hingga 2x15 menit"
+        ],
+        answer: 0,
+        explanation: "Bola voli menggunakan rally point system, di mana setiap rally menghasilkan poin regardless siapa yang serve. Per set dimainkan hingga 25 poin (kecuali set penentuan hingga 15 poin) dengan selisih minimal 2 poin."
+    },
+    {
+        q: "Tujuan utama dari chest pass dalam permainan bola basket adalah...",
+        options: [
+            "Melakukan shooting ke keranjang",
+            "Mengoper bola dengan cepat dan akurat ke teman dari jarak menengah-dekat",
+            "Menggiring bola melewati lawan",
+            "Melakukan pivot untuk menghindari lawan"
+        ],
+        answer: 1,
+        explanation: "Chest pass bertujuan untuk mengoper bola dari dada ke dada teman dengan cepat, akurat, dan kuat. Cocok digunakan pada jarak menengah hingga dekat ketika tidak ada lawan yang menghalangi."
+    },
+    {
+        q: "Langkah yang benar dalam melakukan chest pass adalah...",
+        options: [
+            "Bola dipegang di atas kepala, lalu dilempar ke atas",
+            "Bola diletakkan di dada, kedua tangan mendorong bola lurus ke depan dengan meluruskan siku, pergelangan tangan ditekuk ke bawah saat melepas bola",
+            "Bola digenggam satu tangan, lalu diayunkan dari samping",
+            "Bola dilempar dengan cara memantul ke lantai dua kali"
+        ],
+        answer: 1,
+        explanation: "Chest pass yang benar: bola dipegang setinggi dada dengan kedua tangan, siku ditekuk ke samping, dorongkan bola ke depan dengan meluruskan siku, dan putar pergelangan tangan ke bawah-outward saat release."
+    },
+    {
+        q: "Waktu yang tepat untuk melakukan chest pass dalam bola basket adalah...",
+        options: [
+            "Saat berada di bawah keranjang lawan",
+            "Saat ada pemain teman yang bebas (open) pada jarak menengah-dekat dan jalur operan tidak terhalangi",
+            "Saat melakukan dribble melewati lawan",
+            "Saat akan melakukan free throw"
+        ],
+        answer: 1,
+        explanation: "Chest pass paling efektif dilakukan saat teammate berada pada posisi terbuka (open) dalam jarak menengah-dekat dan tidak ada defender yang menghalangi jalur operan."
+    },
+    {
+        q: "Pemain bola basket yang biasanya paling banyak melakukan chest pass adalah...",
+        options: [
+            "Center",
+            "Point guard (playmaker)",
+            "Shooting guard",
+            "Power forward"
+        ],
+        answer: 1,
+        explanation: "Point guard atau playmaker adalah pengatur serangan yang paling sering melakukan operan termasuk chest pass. Tugas utamanya adalah membagi bola dan membaca permainan."
+    },
+    {
+        q: "Tujuan utama dari shooting dalam permainan bola basket adalah...",
+        options: [
+            "Mengoper bola ke teman",
+            "Memasukkan bola ke dalam keranjang untuk mendapatkan poin",
+            "Menggiring bola melewati lawan",
+            "Menghalangi tembakan lawan"
+        ],
+        answer: 1,
+        explanation: "Tujuan utama shooting adalah memasukkan bola ke dalam keranjang (ring) lawan untuk mendapatkan poin. Ini adalah akhir dari setiap serangan dalam permainan bola basket."
+    },
+    {
+        q: "Urutan tahapan yang benar dalam melakukan shooting bola basket (two-hand set shot) adalah...",
+        options: [
+            "Melempar → Jongkok → Menghadap keranjang",
+            "Stance (posisi kaki) → Grip (pegangan bola) → Aim (bidikan) → Set (persiapan) → Release (melepas) → Follow through",
+            "Berlari → Melompat → Mengoper → Follow through",
+            "Dribble → Pivot → Pass → Shoot"
+        ],
+        answer: 1,
+        explanation: "Tahapan shooting yang benar: (1) Stance posisi kaki selebar bahu, (2) Grip pegangan bola pada jari-jari, (3) Aim bidikan ke keranjang, (4) Set persiapan dengan bola di depan wajah, (5) Release melepas bola dengan ekstensi lengan, (6) Follow through ayunan pergelangan tangan."
+    },
+    {
+        q: "Fungsi utama dari dribble dalam permainan bola basket adalah...",
+        options: [
+            "Memasukkan bola ke keranjang",
+            "Menggiring bola untuk berpindah tempat sambil menguasai bola",
+            "Mengoper bola ke teman",
+            "Menghalangi lawan"
+        ],
+        answer: 1,
+        explanation: "Dribble (menggiring bola) berfungsi untuk berpindah tempat di lapangan sambil tetap menguasai bola. Dilakukan dengan memantulkan bola ke lantai secara berulang menggunakan satu tangan."
+    },
+    {
+        q: "Teknik yang benar dalam melakukan dribble bola basket adalah...",
+        options: [
+            "Menggunakan dua tangan secara bergantian untuk memantulkan bola",
+            "Memantulkan bola dengan satu tangan, jari-jari tangan rileks menyentuh bola, bola dipantulkan setinggi pinggang",
+            "Menendang bola seperti dalam sepak bola",
+            "Membawa bola tanpa memantulkannya selama berlari"
+        ],
+        answer: 1,
+        explanation: "Dribble yang benar: gunakan satu tangan (bukan bergantian), bola dipantulkan dengan ujung jari-jari (bukan telapak tangan), ketinggian pantulan sekitar setinggi pinggang, dan pergelangan tangan aktif mendorong bola."
+    },
+    {
+        q: "Macam-macam dribble dalam permainan bola basket adalah...",
+        options: [
+            "Low dribble, high dribble, crossover dribble, between the legs, behind the back",
+            "Fast dribble, slow dribble, jump dribble, roll dribble",
+            "Left dribble, right dribble, front dribble, back dribble",
+            "Short dribble, long dribble, spin dribble, slide dribble"
+        ],
+        answer: 0,
+        explanation: "Macam-macam dribble: (1) Low dribble untuk menjaga bola dari lawan, (2) High dribble untuk berlari cepat, (3) Crossover dribble mengganti tangan dari kiri ke kanan/sebaliknya, (4) Between the legs memantulkan bola di antara kaki, (5) Behind the back memantulkan bola dari belakang badan."
+    },
+    {
+        q: "Cara latihan yang tepat untuk meningkatkan kemampuan dribble dalam bola basket adalah...",
+        options: [
+            "Hanya berlatih shooting setiap hari",
+            "Berlatih dribble sambil berjalan, berlari, dan berbelok dengan kedua tangan, serta latihan cone drill",
+            "Hanya melakukan latihan push up dan sit up",
+            "Berlatih passing tanpa bola"
+        ],
+        answer: 1,
+        explanation: "Latihan dribble yang efektif meliputi: dribble sambil berjalan dan berlari, latihan dengan kedua tangan (weak hand training), cone drill untuk latihan berbelok dan kontrol, serta stationary dribble untuk koordinasi jari tangan."
+    },
+    {
+        q: "Fungsi utama dari Multifitness Test (MFT) adalah...",
+        options: [
+            "Melatih kecepatan lari sprint",
+            "Mengukur tingkat kebugaran jasmani terutama daya tahan kardiovaskular",
+            "Mengukur kekuatan otot tungkai",
+            "Melatih teknik lompat jauh"
+        ],
+        answer: 1,
+        explanation: "MFT berfungsi untuk mengukur tingkat kebugaran jasmani seseorang, khususnya daya tahan kardiovaskular (aerobic endurance). Hasilnya dapat digunakan untuk memperkirakan VO2 Max."
+    },
+    {
+        q: "Tujuan utama dari melakukan Multifitness Test adalah...",
+        options: [
+            "Mengikuti kompetisi lari internasional",
+            "Mengetahui tingkat kebugaran jasmani seseorang sebagai acuan program latihan",
+            "Melatih kemampuan bernyanyi sambil berlari",
+            "Mengukur tinggi badan dan berat badan"
+        ],
+        answer: 1,
+        explanation: "Tujuan MFT adalah mengetahui tingkat kebugaran jasmani seseorang sehingga dapat dijadikan acuan untuk menyusun program latihan yang sesuai dan memantau perkembangan kebugaran dari waktu ke waktu."
+    },
+    {
+        q: "Urutan tahapan yang benar dalam melakukan Multifitness Test adalah...",
+        options: [
+            "Lari langsung sprint → Istirahat → Lari lagi",
+            "Pemanasan → Berdiri di garis start → Lari bolak-balik 20 meter mengikuti bunyi beep → Berhenti saat tidak mampu lagi → Pendinginan",
+            "Peregangan → Lompat tali → Push up → Sit up",
+            "Jogging 5 menit → Lari marathon → Istirahat"
+        ],
+        answer: 1,
+        explanation: "Tahapan MFT: (1) Pemanasan, (2) Berdiri di belakang garis start, (3) Saat beep pertama, lari ke garis 20 meter, (4) Tunggu beep berikutnya lalu kembali, (5) Kecepatan beep meningkat bertahap, (6) Test berhenti saat peserta 2 kali berturut-turut tidak mencapai garis saat beep, (7) Pendinginan."
+    },
+    {
+        q: "Dalam MFT, kisaran nilai yang termasuk kategori 'sangat baik' menurut norma penilaian kebugaran jasmani adalah...",
+        options: [
+            "Kurang dari 15 shuttle",
+            "15-23 shuttle",
+            "Lebih dari atau sama dengan 24 shuttle (untuk pria usia sekolah)",
+            "Hanya 1-5 shuttle"
+        ],
+        answer: 2,
+        explanation: "Menurut norma MFT untuk siswa usia sekolah, kategori 'sangat baik' umumnya dicapai jika mampu mencapai 24 shuttle atau lebih. Nilai ini menunjukkan tingkat kebugaran kardiovaskular yang excellent."
+    },
+    {
+        q: "Dalam MFT, kisaran nilai yang termasuk kategori 'kurang' menurut norma penilaian kebugaran jasmani adalah...",
+        options: [
+            "Lebih dari 30 shuttle",
+            "20-23 shuttle",
+            "Kurang dari atau sama dengan 9 shuttle (untuk usia sekolah)",
+            "15-19 shuttle"
+        ],
+        answer: 2,
+        explanation: "Kategori 'kurang' dalam MFT umumnya ditandai dengan kemampuan mencapai kurang dari atau sama dengan 9 shuttle. Hal ini menunjukkan daya tahan kardiovaskular yang perlu ditingkatkan melalui latihan rutin."
+    },
+    {
+        q: "Yang dimaksud dengan three points shoot dalam bola basket adalah...",
+        options: [
+            "Shooting yang dilakukan 3 kali berturut-turut",
+            "Shooting yang dilakukan dari luar garis tiga poin sehingga bernilai 3 poin jika masuk",
+            "Shooting yang dilakukan oleh 3 pemain secara bersamaan",
+            "Shooting dari titik bebas (free throw)"
+        ],
+        answer: 1,
+        explanation: "Three points shoot adalah tembakan yang dilakukan dari luar garis three-point line (garis lengkung di sekitar keranjang). Jika bola masuk, tim mendapatkan 3 poin."
+    },
+    {
+        q: "Yang dimaksud dengan two points shoot dalam bola basket adalah...",
+        options: [
+            "Shooting yang dilakukan 2 kali",
+            "Shooting yang dilakukan dari dalam area garis tiga poin sehingga bernilai 2 poin jika masuk",
+            "Shooting yang dilakukan saat babak kedua",
+            "Shooting yang dilakukan oleh 2 pemain"
+        ],
+        answer: 1,
+        explanation: "Two points shoot adalah tembakan yang dilakukan dari dalam area garis three-point line. Jika bola masuk, tim mendapatkan 2 poin, termasuk lay-up dan field goal dari dekat."
+    },
+    {
+        q: "Cara mendapatkan 1 poin dalam permainan bola basket adalah...",
+        options: [
+            "Melakukan shooting dari luar garis tiga poin",
+            "Melakukan shooting dari dalam garis tiga poin",
+            "Melakukan free throw (tembakan bebas) yang masuk",
+            "Melakukan assist kepada teman"
+        ],
+        answer: 2,
+        explanation: "Satu poin dalam bola basket diperoleh dari free throw (tembakan bebas) yang berhasil masuk. Free throw diberikan saat pemain lawan melakukan pelanggaran (foul) saat shooting."
+    },
+    {
+        q: "Tips yang tepat untuk membantu latihan kebugaran jasmani adalah...",
+        options: [
+            "Makan makanan cepat saji sebelum latihan untuk energi",
+            "Latihan secara teratur, bertahap, pemanasan sebelum latihan, istirahat cukup, dan pola makan sehat",
+            "Langsung latihan intensif tanpa pemanasan agar cepat hasilnya",
+            "Hanya latihan saat mood baik saja"
+        ],
+        answer: 1,
+        explanation: "Tips latihan kebugaran yang benar: (1) Latihan teratur dan konsisten, (2) Intensitas bertahap (progressive overload), (3) Selalu pemanasan sebelum latihan, (4) Pendinginan setelah latihan, (5) Istirahat yang cukup, (6) Pola makan bergizi seimbang, (7) Tidur cukup 7-8 jam."
+    },
+    {
+        q: "Dalam permainan softball, jarak antara base adalah...",
+        options: [
+            "15,24 meter (60 kaki)",
+            "18,29 meter (60 kaki)",
+            "27,43 meter (90 kaki)",
+            "20 meter"
+        ],
+        answer: 1,
+        explanation: "Dalam softball, jarak antar base adalah 18,29 meter (60 kaki) untuk softball putra (fastpitch) dan 18,29 meter juga untuk softball putri. Berbeda dengan baseball yang jaraknya 27,43 meter (90 kaki)."
+    },
+    {
+        q: "Jumlah pemain yang bermain di lapangan dalam satu regu pada permainan softball adalah...",
+        options: [
+            "6 pemain",
+            "7 pemain",
+            "9 pemain",
+            "11 pemain"
+        ],
+        answer: 2,
+        explanation: "Setiap regu softball menurunkan 9 pemain di lapangan: pitcher, catcher, 4 infielder (first base, second base, shortstop, third base), dan 3 outfielder (left fielder, center fielder, right fielder)."
+    },
+    {
+        q: "Posisi shortstop dalam softball terletak di antara...",
+        options: [
+            "Pitcher dan catcher",
+            "Second base dan third base",
+            "First base dan second base",
+            "Left field dan center field"
+        ],
+        answer: 1,
+        explanation: "Shortstop berposisi di antara second base dan third base. Ini adalah posisi yang sangat penting dalam pertahanan karena harus menangkap banyak bola yang datang ke area infield kiri."
+    },
+    {
+        q: "Teknik melempar bola dalam softball yang benar adalah...",
+        options: [
+            "Melempar dengan satu tangan tanpa ayunan",
+            "Melangkah ke depan, memutar badan, ayunkan lengan dari belakang ke depan atas, dan melepas bola saat tangan berada di titik tertinggi",
+            "Melempar bola dari bawah (underhand) untuk semua situasi",
+            "Melempar bola dengan dua tangan secara bersamaan"
+        ],
+        answer: 1,
+        explanation: "Teknik melempar (throwing) softball yang benar: ambil langkah ke depan dengan kaki yang berlawanan dengan tangan melempar, putar badan, ayunkan lengan dari belakang ke depan atas, dan lepaskan bola di titik tertinggi dengan snap pergelangan tangan."
+    },
+    {
+        q: "Perbedaan utama antara softball dan baseball adalah...",
+        options: [
+            "Jumlah pemainnya berbeda",
+            "Softball menggunakan bola yang lebih besar dan lapangan yang lebih kecil, serta pitcher melempar dari bawah (underhand)",
+            "Softball tidak menggunakan base",
+            "Baseball dimainkan dengan tangan, softball dengan kaki"
+        ],
+        answer: 1,
+        explanation: "Perbedaan utama: bola softball lebih besar (30 cm vs 23 cm), lapangan softball lebih kecil, pitcher softball melempar underhand (dari bawah) sedangkan baseball overhand (dari atas), dan jarak pitcher lebih pendek."
+    },
+    {
+        q: "Sikap awal yang benar pada teknik dasar lari jarak pendek (sprint) adalah...",
+        options: [
+            "Berdiri tegak dengan tangan di samping",
+            "Bunch start: lutut depan di garis start, tangan menyentuh tanah, badan condong ke depan",
+            "Duduk bersila di belakang garis start",
+            "Berbaring telungkup di belakang garis start"
+        ],
+        answer: 1,
+        explanation: "Sikap awal lari sprint menggunakan bunch start: satu lutut di tanah (dekat garis start), tangan menyentuh tanah selebar bahu, kaki belakang siap mendorong, dan badan condong ke depan siap berlari."
+    },
+    {
+        q: "Pada teknik lay-up dalam bola basket, langkah terakhir sebelum melepas bola adalah...",
+        options: [
+            "Langkah panjang dengan kaki yang sama dengan tangan menembak",
+            "Langkah pendek dengan kaki yang berlawanan dengan tangan menembak (kaki kiri untuk tangan kanan dan sebaliknya)",
+            "Melompat dengan dua kaki sekaligus",
+            "Berhenti diam lalu melempar bola"
+        ],
+        answer: 1,
+        explanation: "Dalam lay-up, langkah terakhir (two-count) menggunakan kaki yang berlawanan dengan tangan menembak. Misalnya, tangan kanan menembak maka kaki kiri menjadi tumpuan terakhir. Ini memberikan keseimbangan dan akurasi yang lebih baik."
+    },
+    {
+        q: "Fungsi pivot dalam permainan bola basket adalah...",
+        options: [
+            "Untuk menembak bola ke keranjang",
+            "Untuk mengubah arah atau posisi badan tanpa melanggar aturan travelling, dengan satu kaki sebagai tumpuan",
+            "Untuk menggiring bola dengan cepat",
+            "Untuk melakukan blocking terhadap lawan"
+        ],
+        answer: 1,
+        explanation: "Pivot berfungsi untuk mengubah arah atau posisi badan sambil tetap menguasai bola tanpa melanggar aturan travelling (berjalan tanpa menggiring bola). Salah satu kaki harus tetap menempel di lantai sebagai pivot foot."
+    },
+    {
+        q: "Dalam permainan bola voli, ukuran lapangan standar adalah...",
+        options: [
+            "18 x 9 meter",
+            "20 x 10 meter",
+            "15 x 8 meter",
+            "26 x 14 meter"
+        ],
+        answer: 0,
+        explanation: "Lapangan bola voli standar berukuran 18 meter x 9 meter, dibagi menjadi dua bagian sama besar oleh net (masing-masing 9x9 meter). Setiap sisi lapangan dibagi lagi menjadi 6 zona."
+    },
+    {
+        q: "Teknik passing bawah (underhand pass) dalam bola voli yang benar adalah...",
+        options: [
+            "Bola dipukul dengan satu tangan dari atas kepala",
+            "Kedua lengan diluruskan dan digabungkan dari pergelangan tangan hingga siku, bola dipukul dengan lengan bawah saat bola turun rendah",
+            "Bola ditangkap dengan kedua tangan lalu dilempar",
+            "Bola disundul dengan kepala"
+        ],
+        answer: 1,
+        explanation: "Passing bawah: kedua tangan digenggam dan diluruskan dari pergelangan tangan hingga siku membentuk satu bidang datar, lutut ditekuk, badan sedikit condong ke depan, bola dipukul dengan lengan bawah saat berada di posisi rendah."
+    },
+    {
+        q: "Pelanggaran travelling dalam bola basket terjadi ketika...",
+        options: [
+            "Pemain menembak bola tetapi tidak masuk",
+            "Pemain berpindah tempat dengan bola tanpa menggiring (dribble)",
+            "Pemain melakukan foul terhadap lawan",
+            "Pemain berdiri diam terlalu lama"
+        ],
+        answer: 1,
+        explanation: "Travelling adalah pelanggaran yang terjadi ketika pemain memegang bola dan bergerak/melangkah lebih dari batas yang diizinkan tanpa menggiring bola. Aturan kaki: setelah berhenti dribble, pemain hanya bisa pivot atau melakukan 2 langkah maksimal sebelum melepas bola."
+    },
+    {
+        q: "Komponen kebugaran jasmani yang diukur oleh tes sit up adalah...",
+        options: [
+            "Daya tahan kardiovaskular",
+            "Kecepatan",
+            "Kelenturan",
+            "Kekuatan dan daya tahan otot perut (endurance)"
+        ],
+        answer: 3,
+        explanation: "Tes sit up mengukur kekuatan dan daya tahan (endurance) otot perut (abdominal muscles). Semakin banyak sit up yang bisa dilakukan dalam waktu tertentu, semakin baik daya tahan otot perutnya."
+    },
+    {
+        q: "Komponen kebugaran jasmani yang diukur oleh tes push up adalah...",
+        options: [
+            "Kelenturan punggung",
+            "Daya tahan kardiovaskular",
+            "Kekuatan dan daya tahan otot lengan, bahu, dan dada",
+            "Keseimbangan statis"
+        ],
+        answer: 2,
+        explanation: "Push up mengukur kekuatan dan daya tahan otot-otot upper body meliputi otot dada (pectoralis), bahu (deltoid), dan lengan (triceps). Semakin banyak push up yang dilakukan, semakin baik kekuatan daya tahan otot-otot tersebut."
+    },
+    {
+        q: "Tujuan dilakukannya pemanasan (warming up) sebelum berolahraga adalah...",
+        options: [
+            "Membuat tubuh langsung lelah agar latihan terasa berat",
+            "Meningkatkan suhu tubuh dan frekuensi denyut jantung secara bertahap untuk mempersiapkan tubuh agar terhindar dari cedera",
+            "Mengurangi nafsu makan saat berolahraga",
+            "Menghambat aliran darah ke otot"
+        ],
+        answer: 1,
+        explanation: "Pemanasan bertujuan meningkatkan suhu inti tubuh, meningkatkan aliran darah ke otot, meningkatkan fleksibilitas sendi, meningkatkan frekuensi jantung secara bertahap, dan mempersiapkan sistem saraf sehingga mengurangi risiko cedera."
+    },
+    {
+        q: "Pendinginan (cooling down) setelah berolahraga bertujuan untuk...",
+        options: [
+            "Membuat tubuh langsung dingin secara paksa",
+            "Mengembalikan denyut jantung dan pernapasan ke kondisi normal secara bertahap serta mengurangi risiko kram otot",
+            "Menambah berat badan setelah berolahraga",
+            "Meningkatkan intensitas latihan secara tiba-tiba"
+        ],
+        answer: 1,
+        explanation: "Cooling down bertujuan mengembalikan denyut jantung dan pernapasan secara bertahap ke kondisi istirahat, mencegah penumpukan darah di ekstremitas bawah, mengurangi asam laktat, dan mencegah kram otot."
+    },
+    {
+        q: "Jumlah set dalam pertandingan bola voli yang dimainkan adalah...",
+        options: [
+            "2 set",
+            "3 set (best of 3) atau 5 set (best of 5)",
+            "4 set",
+            "1 set saja"
+        ],
+        answer: 1,
+        explanation: "Pertandingan bola voli menggunakan sistem best of 5 set (5 set maksimal). Tim yang lebih dulu memenangkan 3 set menjadi pemenang. Untuk tingkat sekolah kadang menggunakan best of 3 set."
+    },
+    {
+        q: "Dalam permainan bola basket, durasi waktu per babak (kuarter) adalah...",
+        options: [
+            "10 menit",
+            "12 menit",
+            "15 menit",
+            "20 menit"
+        ],
+        answer: 1,
+        explanation: "Dalam peraturan FIBA, pertandingan bola basket terdiri dari 4 kuarter dengan masing-masing berdurasi 12 menit (untuk kompetisi senior). Untuk level sekolah biasanya menggunakan 4 x 10 menit."
+    },
+    {
+        q: "Tinggi net dalam permainan bola voli untuk putra adalah...",
+        options: [
+            "2,24 meter",
+            "2,35 meter",
+            "2,43 meter",
+            "2,55 meter"
+        ],
+        answer: 2,
+        explanation: "Tinggi net bola voli standar internasional: putra 2,43 meter dan putri 2,24 meter. Tinggi diukur dari permukaan lapangan ke bagian atas net."
+    },
+    {
+        q: "Teknik yang digunakan untuk menghentikan bola servis lawan dalam bola voli adalah...",
+        options: [
+            "Smash",
+            "Service receive (passing bawah)",
+            "Setting",
+            "Blocking"
+        ],
+        answer: 1,
+        explanation: "Service receive adalah teknik menerima bola servis lawan menggunakan passing bawah (underhand pass). Teknik ini memastikan bola diterima dengan baik dan diarahkan ke setter untuk membangun serangan."
+    },
+    {
+        q: "Foul dalam permainan bola basket di antaranya adalah...",
+        options: [
+            "Melakukan passing yang terlalu cepat",
+            "Melakukan kontak fisik yang tidak sah terhadap pemain lawan",
+            "Berlari terlalu cepat saat menyerang",
+            "Melakukan shooting dari jarak terlalu dekat"
+        ],
+        answer: 1,
+        explanation: "Foul dalam bola basket adalah pelanggaran berupa kontak fisik yang tidak sah seperti mendorong, menahan, memukul, atau menghalangi lawan secara ilegal. Pelanggaran ini memberikan keuntungan berupa free throw atau possession."
+    },
+    {
+        q: "Sikap badan saat menerima bola servis dalam bola voli yang benar adalah...",
+        options: [
+            "Berdiri tegak dengan tangan di samping badan",
+            "Badan rendah, lutut ditekuk, badan sedikit condong ke depan, kedua lengan siap di bawah",
+            "Berdiri dengan melompat-lompat",
+            "Berbaring di lantai untuk menangkap bola"
+        ],
+        answer: 1,
+        explanation: "Sikap menerima servis yang benar: badan rendah (posisi siap), lutut ditekuk, berat badan pada ujung kaki, badan sedikit condong ke depan, kedua lengan diluruskan ke bawah siap melakukan passing bawah."
+    },
+    {
+        q: "Cara memegang bola yang benar saat akan melakukan shooting dalam bola basket adalah...",
+        options: [
+            "Bola dipegang dengan telapak tangan secara penuh",
+            "Bola dipegang dengan ujung-ujung jari tangan, bola terletak di saku jari, bukan di telapak",
+            "Bola dipegang dengan dua jari saja",
+            "Bola diletakkan di dahi"
+        ],
+        answer: 1,
+        explanation: "Teknik grip shooting: bola dipegang oleh ujung jari-jari tangan (bukan telapak), bola 'istirahat' di saku jari-jari. Ada celah antara telapak tangan dan bola. Posisi jari menyebar lebar untuk stabilisasi."
+    },
+    {
+        q: "Dalam permainan sepak bola, berapa jumlah pemain setiap regu yang bermain di lapangan?",
+        options: [
+            "9 pemain",
+            "10 pemain",
+            "11 pemain",
+            "12 pemain"
+        ],
+        answer: 2,
+        explanation: "Dalam permainan sepak bola, setiap regu menurunkan 11 pemain di lapangan yang terdiri dari 1 kiper dan 10 pemain lapangan (pemain belakang, tengah, dan penyerang)."
+    },
+    {
+        q: "Teknik menendang bola dengan menggunakan punggung kaki (instep kick) digunakan untuk...",
+        options: [
+            "Menghentikan bola",
+            "Menendang bola dengan keras dan jauh seperti untuk shooting atau operan jarak jauh",
+            "Menggiring bola melewati lawan",
+            "Melakukan heading"
+        ],
+        answer: 1,
+        explanation: "Instep kick (tendangan punggung kaki) menghasilkan tenaga terbesar karena area kontak yang keras dan gerakan ayunan yang penuh. Digunakan untuk shooting ke gawang dan operan jarak jauh."
+    },
+    {
+        q: "Aturan off-side dalam permainan sepak bola berarti...",
+        options: [
+            "Pemain berdiri di luar lapangan",
+            "Pemain penyerang berada di posisi lebih dekat ke garis gawang lawan daripada bola dan pemain lawan terakhir saat bola dikirimkan kepadanya",
+            "Pemain melakukan pelanggaran terhadap kiper",
+            "Bola keluar lapangan"
+        ],
+        answer: 1,
+        explanation: "Off-side terjadi ketika pemain penyerang berada di paruh lapangan lawan, posisinya lebih dekat ke garis gawang daripada bola dan pemain lawan terakhir kedua, dan ia terlibat dalam permainan aktif saat bola dikirimkan."
+    }
+];
+
+// =============================================
+// STATE APLIKASI
+// =============================================
+let currentQuestions = [];
+let currentIndex = 0;
+let correctTotal = 0;
+let wrongTotal = 0;
+let answered = false;
+let timerInterval = null;
+let timeLeft = 60 * 60; // 60 menit dalam detik
+
+// =============================================
+// FUNGSI UTILITAS
+// =============================================
+function shuffleArray(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
+function formatTime(seconds) {
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+}
+
+function showToast(msg, icon = 'fa-circle-info', color = 'var(--accent)') {
+    const toast = document.getElementById('toast');
+    toast.innerHTML = `<i class="fas ${icon}" style="color:${color}"></i> ${msg}`;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+// =============================================
+// MULAI QUIZ
+// =============================================
+function startQuiz() {
+    // Acak dan ambil 50 soal
+    currentQuestions = shuffleArray(questionBank).slice(0, 50);
+    currentIndex = 0;
+    correctTotal = 0;
+    wrongTotal = 0;
+    answered = false;
+    timeLeft = 60 * 60;
+
+    // Update UI
+    updateScore();
+    updateProgress();
+    updateTimer();
+    showScreen('quizScreen');
+    renderQuestion();
+    startTimer();
+}
+
+// =============================================
+// TIMER
+// =============================================
+function startTimer() {
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimer();
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            showToast('Waktu habis!', 'fa-clock', 'var(--wrong)');
+            setTimeout(showResults, 1000);
+        }
+    }, 1000);
+}
+
+function updateTimer() {
+    const display = document.getElementById('timerDisplay');
+    const box = document.getElementById('timerBox');
+    display.textContent = formatTime(timeLeft);
+
+    if (timeLeft <= 300) { // 5 menit terakhir
+        box.classList.add('warning');
+    } else {
+        box.classList.remove('warning');
+    }
+}
+
+// =============================================
+// PROGRESS & SKOR
+// =============================================
+function updateProgress() {
+    const label = document.getElementById('progressLabel');
+    const percent = document.getElementById('progressPercent');
+    const fill = document.getElementById('progressFill');
+    const total = currentQuestions.length;
+    label.textContent = `Soal ${currentIndex + 1} dari ${total}`;
+    const pct = Math.round(((currentIndex) / total) * 100);
+    percent.textContent = `${pct}%`;
+    fill.style.width = `${pct}%`;
+}
+
+function updateScore() {
+    document.getElementById('correctCount').textContent = correctTotal;
+    document.getElementById('wrongCount').textContent = wrongTotal;
+}
+
+// =============================================
+// RENDER SOAL
+// =============================================
+function renderQuestion() {
+    answered = false;
+    const q = currentQuestions[currentIndex];
+    const letters = ['A', 'B', 'C', 'D'];
+    const area = document.getElementById('questionArea');
+
+    let html = `
+        <div class="question-card">
+            <div class="q-number">
+                <i class="fas fa-bookmark"></i> Soal ${currentIndex + 1}
+            </div>
+            <p class="q-text">${q.q}</p>
+            <div class="options-list" id="optionsList">
+                ${q.options.map((opt, i) => `
+                    <button class="option-btn" onclick="selectAnswer(${i})" aria-label="Pilihan ${letters[i]}: ${opt}">
+                        <span class="opt-letter">${letters[i]}</span>
+                        <span class="opt-text">${opt}</span>
+                    </button>
+                `).join('')}
+            </div>
+            <div id="explanationArea"></div>
+        </div>
+        <div id="nextBtnArea"></div>
+    `;
+
+    area.innerHTML = html;
+    // Scroll ke atas soal
+    area.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// =============================================
+// PILIH JAWABAN
+// =============================================
+function selectAnswer(selected) {
+    if (answered) return;
+    answered = true;
+
+    const q = currentQuestions[currentIndex];
+    const isCorrect = selected === q.answer;
+    const buttons = document.querySelectorAll('#optionsList .option-btn');
+
+    // Disable semua tombol
+    buttons.forEach((btn, i) => {
+        btn.classList.add('disabled');
+        if (i === q.answer) {
+            btn.classList.add('correct');
+        }
+        if (i === selected && !isCorrect) {
+            btn.classList.add('wrong');
+        }
+    });
+
+    // Update skor
+    if (isCorrect) {
+        correctTotal++;
+    } else {
+        wrongTotal++;
+    }
+    updateScore();
+
+    // Tampilkan pembahasan
+    const letters = ['A', 'B', 'C', 'D'];
+    const expArea = document.getElementById('explanationArea');
+    expArea.innerHTML = `
+        <div class="explanation-box ${isCorrect ? '' : 'is-wrong'}">
+            <div class="exp-title ${isCorrect ? 'correct-title' : 'wrong-title'}">
+                <i class="fas ${isCorrect ? 'fa-check-circle' : 'fa-times-circle'}"></i>
+                ${isCorrect ? 'Jawaban Benar!' : 'Jawaban Salah'}
+            </div>
+            <div class="exp-body">${q.explanation}</div>
+            <div class="exp-answer">
+                <i class="fas fa-lightbulb"></i> Jawaban yang benar: <strong>${letters[q.answer]}. ${q.options[q.answer]}</strong>
+            </div>
+        </div>
+    `;
+
+    // Tombol lanjut
+    const nextArea = document.getElementById('nextBtnArea');
+    const isLast = currentIndex >= currentQuestions.length - 1;
+    nextArea.innerHTML = `
+        <button class="btn-next" onclick="${isLast ? 'showResults()' : 'nextQuestion()'}">
+            ${isLast ? '<i class="fas fa-flag-checkered"></i> Lihat Hasil' : '<i class="fas fa-arrow-right"></i> Soal Berikutnya'}
+        </button>
+    `;
+}
+
+// =============================================
+// SOAL BERIKUTNYA
+// =============================================
+function nextQuestion() {
+    currentIndex++;
+    updateProgress();
+    renderQuestion();
+}
+
+// =============================================
+// TAMPILKAN HASIL
+// =============================================
+function showResults() {
+    clearInterval(timerInterval);
+
+    const total = currentQuestions.length;
+    const score = correctTotal;
+    const pct = Math.round((score / total) * 100);
+    const timeUsed = 60 * 60 - timeLeft;
+    const circumference = 2 * Math.PI * 78;
+    const offset = circumference - (circumference * pct / 100);
+
+    // Pesan berdasarkan skor
+    let grade, gradeColor, message;
+    if (pct >= 90) {
+        grade = 'Luar Biasa';
+        gradeColor = 'var(--accent)';
+        message = 'Kamu sudah sangat menguasai materi Penjasorkes. Pertahankan prestasimu dan terus tingkatkan kemampuan!';
+    } else if (pct >= 75) {
+        grade = 'Bagus Sekali';
+        gradeColor = '#00bfa5';
+        message = 'Pemahamanmu cukup baik. Perbaiki bagian yang masih salah dengan mempelajari pembahasannya kembali.';
+    } else if (pct >= 60) {
+        grade = 'Cukup Baik';
+        gradeColor = 'var(--orange)';
+        message = 'Ada beberapa materi yang perlu diperdalam. Fokuskan belajar pada topik yang masih kurang dipahami.';
+    } else {
+        grade = 'Perlu Belajar Lagi';
+        gradeColor = 'var(--wrong)';
+        message = 'Jangan menyerah! Pelajari kembali materi dari awal dan coba lagi. Latihan rutin akan membantu pemahamanmu meningkat.';
+    }
+
+    const resultEl = document.getElementById('resultScreen');
+    resultEl.innerHTML = `
+        <div class="result-circle">
+            <svg width="180" height="180" viewBox="0 0 180 180">
+                <circle class="rc-bg" cx="90" cy="90" r="78" fill="none" stroke-width="10"/>
+                <circle class="rc-fill" cx="90" cy="90" r="78" fill="none" stroke-width="10"
+                    stroke="${gradeColor}"
+                    stroke-dasharray="${circumference}"
+                    stroke-dashoffset="${circumference}"
+                    stroke-linecap="round"
+                    id="rcFillCircle"/>
+            </svg>
+            <div class="rc-text">
+                <div class="rc-score" style="color:${gradeColor}">${pct}%</div>
+                <div class="rc-label">${score}/${total} benar</div>
+            </div>
+        </div>
+        <h2>${grade}</h2>
+        <p class="r-subtitle">Penilaian Latihan Penjasorkes Kurikulum Merdeka</p>
+
+        <div class="result-stats">
+            <div class="r-stat">
+                <div class="rs-icon" style="color:var(--accent)"><i class="fas fa-check-circle"></i></div>
+                <div class="rs-val" style="color:var(--accent)">${correctTotal}</div>
+                <div class="rs-label">Benar</div>
+            </div>
+            <div class="r-stat">
+                <div class="rs-icon" style="color:var(--wrong)"><i class="fas fa-times-circle"></i></div>
+                <div class="rs-val" style="color:var(--wrong)">${wrongTotal}</div>
+                <div class="rs-label">Salah</div>
+            </div>
+            <div class="r-stat">
+                <div class="rs-icon" style="color:var(--orange)"><i class="fas fa-clock"></i></div>
+                <div class="rs-val" style="color:var(--orange)">${formatTime(timeUsed)}</div>
+                <div class="rs-label">Waktu</div>
+            </div>
+        </div>
+
+        <div class="result-msg">
+            <h3><i class="fas fa-comment-dots" style="color:${gradeColor}"></i> Catatan Belajar</h3>
+            <p>${message}</p>
+        </div>
+
+        <button class="btn-restart" onclick="restartQuiz()" aria-label="Ulangi latihan">
+            <i class="fas fa-redo"></i> Ulangi Latihan
+        </button>
+    `;
+
+    showScreen('resultScreen');
+
+    // Animasi lingkaran skor
+    requestAnimationFrame(() => {
+        setTimeout(() => {
+            document.getElementById('rcFillCircle').style.strokeDashoffset = offset;
+        }, 200);
+    });
+
+    // Confetti jika skor bagus
+    if (pct >= 75) {
+        launchConfetti();
+    }
+}
+
+function restartQuiz() {
+    showScreen('startScreen');
+}
+
+// =============================================
+// EFEK CONFETTI
+// =============================================
+function launchConfetti() {
+    const canvas = document.getElementById('confettiCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const particles = [];
+    const colors = ['#00e676', '#00bfa5', '#ff9100', '#ffea00', '#ff5252', '#e040fb', '#448aff'];
+
+    for (let i = 0; i < 150; i++) {
+        particles.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height - canvas.height,
+            w: Math.random() * 10 + 4,
+            h: Math.random() * 6 + 3,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            vy: Math.random() * 3 + 2,
+            vx: Math.random() * 2 - 1,
+            rot: Math.random() * 360,
+            rotSpeed: Math.random() * 10 - 5,
+            opacity: 1
+        });
+    }
+
+    let frame = 0;
+    const maxFrames = 180;
+
+    function animate() {
+        frame++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        particles.forEach(p => {
+            p.y += p.vy;
+            p.x += p.vx;
+            p.rot += p.rotSpeed;
+            if (frame > maxFrames - 40) {
+                p.opacity = Math.max(0, p.opacity - 0.025);
+            }
+
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate((p.rot * Math.PI) / 180);
+            ctx.globalAlpha = p.opacity;
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+        });
+
+        if (frame < maxFrames) {
+            requestAnimationFrame(animate);
+        } else {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+    }
+
+    animate();
+}
+
+// Handle resize confetti canvas
+window.addEventListener('resize', () => {
+    const canvas = document.getElementById('confettiCanvas');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+});
+
+// Keyboard shortcut: tekan 1-4 untuk pilih jawaban, Enter untuk lanjut
+document.addEventListener('keydown', (e) => {
+    if (!document.getElementById('quizScreen').classList.contains('active')) return;
+
+    if (!answered && ['1','2','3','4'].includes(e.key)) {
+        selectAnswer(parseInt(e.key) - 1);
+    }
+    if (answered && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        if (currentIndex >= currentQuestions.length - 1) {
+            showResults();
+        } else {
+            nextQuestion();
+        }
+    }
+});
+</script>
+</body>
+</html>
